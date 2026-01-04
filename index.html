@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magánhangzók csoportosítása</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #fdfaf0; /* Bézs háttér */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        h2 {
+            color: #4a4a4a;
+        }
+
+        /* Táblázat stílusok */
+        table {
+            border-collapse: collapse;
+            background-color: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            border: 2px solid #ccc;
+        }
+
+        th, td {
+            border: 1px solid #a0a0a0;
+            text-align: center;
+            padding: 5px;
+            min-width: 50px;
+            height: 40px;
+            font-size: 14px;
+        }
+
+        /* Fejlécek színezése */
+        .header-orange {
+            background-color: #e6946c; /* Narancs */
+            color: white;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .header-sub-orange {
+            background-color: #f4bca0; /* Világosabb narancs */
+            color: #333;
+            font-size: 12px;
+        }
+
+        .header-blue {
+            background-color: #dbe4f1; /* Kék */
+            color: #2c3e50;
+            font-weight: bold;
+            width: 120px;
+            font-size: 12px;
+            text-align: left;
+            padding-left: 10px;
+        }
+
+        /* Cella, ahová húzni kell */
+        .dropzone {
+            background-color: #fff;
+            position: relative;
+            transition: background-color 0.2s;
+        }
+        
+        .dropzone.hovered {
+            background-color: #e0e0e0;
+        }
+
+        /* A betűk (csempék) */
+        .letters-container {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 20px;
+            background-color: #fff;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            min-height: 60px;
+            width: 80%;
+        }
+
+        .draggable {
+            width: 40px;
+            height: 40px;
+            background-color: white;
+            border: 1px solid #999;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            cursor: grab;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+            user-select: none;
+            z-index: 10;
+        }
+
+        .draggable:active {
+            cursor: grabbing;
+        }
+
+        /* Visszajelzés színek */
+        .correct {
+            background-color: #d4edda !important;
+            border: 2px solid #28a745 !important;
+        }
+
+        .incorrect {
+            background-color: #f8d7da !important;
+            border: 2px solid #dc3545 !important;
+        }
+
+        /* Gombok */
+        .controls {
+            display: flex;
+            gap: 15px;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-check {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .btn-check:hover { background-color: #45a049; }
+
+        .btn-reset {
+            background-color: #2196F3;
+            color: white;
+        }
+        .btn-reset:hover { background-color: #0b7dda; }
+
+        .btn-solution {
+            background-color: #ff9800;
+            color: white;
+        }
+        .btn-solution:hover { background-color: #e68900; }
+
+    </style>
+</head>
+<body>
+
+    <h2>Magánhangzók jellemzői</h2>
+    <p>Húzd a betűket a táblázat megfelelő helyére!</p>
+
+    <table>
+        <tr>
+            <th rowspan="3" style="border:none; background:transparent;"></th>
+            <th colspan="4" class="header-orange">MAGAS MAGÁNHANGZÓK</th>
+            <th colspan="4" class="header-orange">MÉLY MAGÁNHANGZÓK</th>
+        </tr>
+        <tr>
+            <th colspan="2" class="header-sub-orange">ajakkerekítéses</th>
+            <th colspan="2" class="header-sub-orange">ajakréses</th>
+            <th colspan="2" class="header-sub-orange">ajakkerekítéses</th>
+            <th colspan="2" class="header-sub-orange">ajakréses</th>
+        </tr>
+        <tr>
+            <th class="header-sub-orange">rövid</th> <th class="header-sub-orange">hosszú</th>
+            <th class="header-sub-orange">rövid</th> <th class="header-sub-orange">hosszú</th>
+            <th class="header-sub-orange">rövid</th> <th class="header-sub-orange">hosszú</th>
+            <th class="header-sub-orange">rövid</th> <th class="header-sub-orange">hosszú</th>
+        </tr>
+
+        <tr>
+            <th class="header-blue">Felső<br>nyelvállású</th>
+            <td class="dropzone" data-accept="ü"></td>
+            <td class="dropzone" data-accept="ű"></td>
+            <td class="dropzone" data-accept="i"></td>
+            <td class="dropzone" data-accept="í"></td>
+            <td class="dropzone" data-accept="u"></td>
+            <td class="dropzone" data-accept="ú"></td>
+            <td class="dropzone"></td>
+            <td class="dropzone"></td>
+        </tr>
+
+        <tr>
+            <th class="header-blue">Középső<br>nyelvállású</th>
+            <td class="dropzone" data-accept="ö"></td>
+            <td class="dropzone" data-accept="ő"></td>
+             <td class="dropzone"></td>
+             <td class="dropzone" data-accept="é"></td>
+            <td class="dropzone" data-accept="o"></td>
+            <td class="dropzone" data-accept="ó"></td>
+             <td class="dropzone"></td>
+            <td class="dropzone"></td>
+        </tr>
+
+        <tr>
+            <th class="header-blue">Alsó<br>nyelvállású</th>
+             <td class="dropzone"></td>
+            <td class="dropzone"></td>
+             <td class="dropzone" data-accept="e"></td>
+             <td class="dropzone"></td>
+             <td class="dropzone" data-accept="a"></td>
+             <td class="dropzone"></td>
+            <td class="dropzone"></td>
+            <td class="dropzone"></td>
+        </tr>
+
+        <tr>
+            <th class="header-blue">Legalsó<br>nyelvállású</th>
+             <td class="dropzone"></td>
+            <td class="dropzone"></td>
+            <td class="dropzone"></td>
+            <td class="dropzone"></td>
+            <td class="dropzone"></td>
+            <td class="dropzone"></td>
+            <td class="dropzone"></td>
+            <td class="dropzone" data-accept="á"></td>
+        </tr>
+    </table>
+
+    <div class="letters-container" id="source-container">
+        <div class="draggable" draggable="true">a</div>
+        <div class="draggable" draggable="true">á</div>
+        <div class="draggable" draggable="true">e</div>
+        <div class="draggable" draggable="true">é</div>
+        <div class="draggable" draggable="true">i</div>
+        <div class="draggable" draggable="true">í</div>
+        <div class="draggable" draggable="true">o</div>
+        <div class="draggable" draggable="true">ó</div>
+        <div class="draggable" draggable="true">ö</div>
+        <div class="draggable" draggable="true">ő</div>
+        <div class="draggable" draggable="true">u</div>
+        <div class="draggable" draggable="true">ú</div>
+        <div class="draggable" draggable="true">ü</div>
+        <div class="draggable" draggable="true">ű</div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-reset" onclick="resetGame()">🔄 Újra</button>
+        <button class="btn-solution" onclick="showSolution()">💡 Megoldás</button>
+        <button class="btn-check" onclick="checkAnswers()">✅ Ellenőrzés</button>
+    </div>
+
+    <script>
+        const draggables = document.querySelectorAll('.draggable');
+        const dropzones = document.querySelectorAll('.dropzone, .letters-container');
+
+        // Drag események hozzáadása
+        draggables.forEach(draggable => {
+            draggable.addEventListener('dragstart', () => {
+                draggable.classList.add('dragging');
+            });
+
+            draggable.addEventListener('dragend', () => {
+                draggable.classList.remove('dragging');
+            });
+        });
+
+        // Drop események
+        dropzones.forEach(zone => {
+            zone.addEventListener('dragover', e => {
+                e.preventDefault();
+                zone.classList.add('hovered');
+            });
+
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('hovered');
+            });
+
+            zone.addEventListener('drop', e => {
+                e.preventDefault();
+                zone.classList.remove('hovered');
+                
+                const draggable = document.querySelector('.dragging');
+                // Ha van már ott elem, a jelenlegi egyszerű kódban "rádobja",
+                // de a megoldás gomb majd rendezi.
+                zone.appendChild(draggable);
+                
+                // Mozgatáskor eltűnik a szín
+                draggable.classList.remove('correct', 'incorrect');
+            });
+        });
+
+        function checkAnswers() {
+            const cells = document.querySelectorAll('td.dropzone');
+            
+            cells.forEach(cell => {
+                if (cell.children.length > 0) {
+                    const item = cell.children[0];
+                    const letter = item.innerText.trim();
+                    const required = cell.getAttribute('data-accept');
+
+                    if (letter === required) {
+                        item.classList.add('correct');
+                        item.classList.remove('incorrect');
+                    } else {
+                        item.classList.add('incorrect');
+                        item.classList.remove('correct');
+                    }
+                }
+            });
+        }
+
+        function showSolution() {
+            const draggables = document.querySelectorAll('.draggable');
+            const cells = document.querySelectorAll('td.dropzone');
+
+            // 1. Létrehozunk egy térképet a betűkhöz, hogy könnyen megtaláljuk őket
+            const letterMap = {};
+            draggables.forEach(d => {
+                letterMap[d.innerText.trim()] = d;
+            });
+
+            // 2. Végigmegyünk a cellákon, és behúzzuk a megfelelő betűt
+            cells.forEach(cell => {
+                const targetLetter = cell.getAttribute('data-accept');
+                
+                // Ha a cellának van elvárt betűje, és az a betű létezik
+                if (targetLetter && letterMap[targetLetter]) {
+                    const elementToMove = letterMap[targetLetter];
+                    
+                    // Betesszük a cellába
+                    cell.appendChild(elementToMove);
+                    
+                    // Zöldre színezzük, mintha helyes lenne
+                    elementToMove.classList.add('correct');
+                    elementToMove.classList.remove('incorrect');
+                }
+            });
+        }
+
+        function resetGame() {
+            const container = document.getElementById('source-container');
+            const items = document.querySelectorAll('.draggable');
+            
+            // Keverés
+            const itemsArray = Array.from(items);
+            itemsArray.sort(() => Math.random() - 0.5);
+
+            itemsArray.forEach(item => {
+                item.classList.remove('correct', 'incorrect');
+                container.appendChild(item);
+            });
+        }
+    </script>
+</body>
+</html>
